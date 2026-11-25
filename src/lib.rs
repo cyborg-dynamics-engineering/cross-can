@@ -23,7 +23,10 @@ pub trait CanInterface: Sized {
 }
 
 #[cfg(target_os = "macos")]
-compile_error!("Currently only linux or windows are supported");
+pub mod mac_can;
+
+#[cfg(unix)]
+pub mod socket;
 
 #[cfg(target_os = "linux")]
 pub mod lin_can;

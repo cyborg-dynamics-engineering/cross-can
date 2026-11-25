@@ -31,10 +31,8 @@ impl CanInterface for LinuxCan {
     }
 
     async fn get_bitrate(&mut self) -> std::io::Result<Option<u32>> {
-        let iface = nl::CanInterface::open(&self.interface)?;
-
-        iface
-            .bit_rate()
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e.to_string()))
+        nl::CanInterface::open(&self.interface)
+            .and_then(|iface| iface.bit_rate())
+            .map_err(std::io::Error::other)
     }
 }

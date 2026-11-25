@@ -9,6 +9,8 @@ async fn main() -> std::io::Result<()> {
     let mut can_interface = crosscan::lin_can::LinuxCan::open(&interface).await?;
     #[cfg(target_os = "windows")]
     let mut can_interface = crosscan::win_can::WindowsCan::open(&interface).await?;
+    #[cfg(target_os = "macos")]
+    let mut can_interface = crosscan::mac_can::MacCan::open(&interface).await?;
 
     println!("Listening on CAN interface: {}", interface);
     loop_read_frame(&mut can_interface).await?;

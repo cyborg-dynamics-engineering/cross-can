@@ -7,14 +7,18 @@ edition = "2024"
 default = []
 
 [target.'cfg(target_os = "linux")'.dependencies]
-socketcan = { version = "3.5", features = ["tokio"] }
+socketcan = { version = "4", default-features = false, features = ["netlink", "tokio"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 bincode = { version = "2.0.1", features = ["serde"] }
 serde_json = "1.0.145"
 
 [dependencies]
-tokio = { version = "1.47", features = ["full"] }
+embedded-can = "0.4"
+tokio = { version = "1.53.3", features = ["full"] }
 async-trait = "0.1"
 serde = { version = "1.0", features = ["derive"] }
 semver = "1.0.27"

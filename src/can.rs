@@ -133,6 +133,35 @@ impl CanFrame {
     }
 }
 
+impl embedded_can::Frame for CanFrame {
+    fn new(id: impl Into<embedded_can::Id>, data: &[u8]) -> Option<Self> {
+        match id.into() {
+            embedded_can::Id::Standard(id) => Self::new(u32::from(id.as_raw()), data).ok(),
+            embedded_can::Id::Extended(id) => Self::new_eff(id.as_raw(), data).ok(),
+        }
+    }
+
+    fn new_remote(id: impl Into<embedded_can::Id>, dlc: usize) -> Option<Self> {
+        match id.into() {
+            embedded_can::Id::Standard(id) => Self::new_remote(u32::from(id.as_raw()), dlc, false).ok(),
+            embedded_can::Id::Extended(id) => Self::new_remote(id.as_raw(), dlc, true).ok(),
+        }
+    }
+
+    fn is_extended(&self) -> bool { self.is_extended() }
+    fn is_remote_frame(&self) -> bool { self.is_rtr() }
+    fn is_data_frame(&self) -> bool { !self.is_rtr() && !self.is_error() }
+    fn id(&self) -> embedded_can::Id {
+        if self.is_extended() {
+            embedded_can::ExtendedId::new(self.id()).unwrap().into()
+        } else {
+            embedded_can::StandardId::new((self.id() & 0x7ff) as u16).unwrap().into()
+        }
+    }
+    fn dlc(&self) -> usize { self.dlc() }
+    fn data(&self) -> &[u8] { self.data() }
+}
+
 #[cfg(target_os = "linux")]
 impl From<socketcan::CanFrame> for CanFrame {
     fn from(sc: socketcan::CanFrame) -> Self {
