@@ -5,7 +5,7 @@ Provides a cross-platform CAN socket for interacting with open CAN connections i
 
 ## macOS
 
-Start a local win-can-utils 0.2.x server, for example
+Start a local cyder-can-utils 0.2.x server, for example
 `canserver gsusb --name can0 --bitrate 500000` for a single adapter on a
 500 kbit/s bus. Run `cargo run --example read_frame -- can0` as the same user.
 
@@ -30,7 +30,7 @@ API below is separate.
 ## Windows interface service client
 
 The `protocol` module defines the portable Windows CAN service v1 wire format.
-On Windows, `service::ServiceClient` connects to a running `win-can-utils`
+On Windows, `service::ServiceClient` connects to a running `cyder-can-utils`
 interface broker with independent receive queues, filters, transmit echo,
 status, and configuration controls. The existing async `CanInterface` and
 legacy `WindowsCan` APIs are retained.
@@ -50,7 +50,7 @@ println!("{event:?}; local drops={}", bus.local_drops());
 
 See the [protocol and lifecycle guide](docs/client-protocol-v1.md) and the
 [Python example](examples/service_client.py). Server integration tests live in
-the companion [win-can-utils repository](https://github.com/Cyborg-Dynamics-Engineering/win-can-utils).
+the companion [cyder-can-utils repository](https://github.com/Cyborg-Dynamics-Engineering/cyder-can-utils).
 
 ## License
 Cyder Stream is licensed under either of

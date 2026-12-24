@@ -2,7 +2,7 @@
 /// win_can.rs
 ///
 /// Implementation of CanInterface for Windows using pipes.
-/// Will require an existing pipe server to be connected to a CAN port using the 'win_can_utils' package.
+/// Will require an existing pipe server to be connected to a CAN port using the 'cyder-can-utils' package.
 ///
 use crate::{CanInterface, can::CanFrame};
 use bincode;
@@ -12,7 +12,7 @@ use std::io::{Error as IoError, ErrorKind};
 use tokio::io::{AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::windows::named_pipe::{ClientOptions, NamedPipeClient};
 
-// The CanInterface will fail to open a connection to a win_can_utils canserver if it isn't the matching version.
+// The CanInterface will fail to open a connection to a cyder-can-utils canserver if it isn't the matching version.
 const WIN_CAN_UTILS_TARGET_VERSION: &str = ">=0.2, <0.3";
 
 pub struct WindowsCan {
@@ -72,7 +72,7 @@ impl CanInterface for WindowsCan {
             return Err(IoError::new(
                 ErrorKind::InvalidData,
                 format!(
-                    "Installed win_can_utils is version {}. Version {}.* is required.",
+                    "Installed cyder-can-utils is version {}. Version {}.* is required.",
                     installed, required
                 ),
             ));

@@ -1,4 +1,4 @@
-//! Local client for the three Unix sockets exposed by win-can-utils 0.2.x.
+//! Local client for the three Unix sockets exposed by cyder-can-utils 0.2.x.
 use crate::{CanInterface, can::CanFrame};
 use semver::{Version, VersionReq};
 use serde::Deserialize;
@@ -72,7 +72,7 @@ impl MacCan {
         if !VersionReq::parse(">=0.2, <0.3").unwrap().matches(&version) {
             return Err(io::Error::new(
                 io::ErrorKind::Unsupported,
-                format!("Expected win-can-utils 0.2.x, found {version}"),
+                format!("Expected cyder-can-utils 0.2.x, found {version}"),
             ));
         }
         Ok(config)

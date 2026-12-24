@@ -282,7 +282,7 @@ require a future end-to-end implementation.
 `crosscan::protocol` provides portable v1 wire types and framing. On Windows,
 `crosscan::service::{ServiceClient, ServiceControl}` provides the async duplex
 client. These modules coexist with the existing `CanInterface` and legacy
-`WindowsCan` APIs. The companion `win-can-utils` broker implements the server
+`WindowsCan` APIs. The companion `cyder-can-utils` broker implements the server
 and the `canctl`, `candump`, and `cansend` commands described in this guide.
 
 ```rust,no_run
@@ -339,7 +339,7 @@ No legacy endpoint provides replay or global receive backpressure.
 ## Verification
 
 Run `cargo test --all-targets --offline` in this repository for protocol framing,
-validation, and filter tests. In the companion `win-can-utils` repository, the
+validation, and filter tests. In the companion `cyder-can-utils` repository, the
 same command also tests actual Windows pipes with mock/virtual drivers for
 fan-out, queue overflow isolation, legacy clients, echo, persistence, lifecycle,
 bus-off and disconnect recovery. Hardware tests remain separate and opt-in.
