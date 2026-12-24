@@ -3,6 +3,30 @@
 Provides a cross-platform CAN socket for interacting with open CAN connections in rust.
 
 
+## macOS
+
+Start a local win-can-utils 0.2.x server, for example
+`canserver gsusb --name can0 --bitrate 500000` for a single adapter on a
+500 kbit/s bus. Run `cargo run --example read_frame -- can0` as the same user.
+
+```rust,no_run
+use crosscan::{CanInterface, mac_can::MacCan};
+
+#[tokio::main]
+async fn main() -> std::io::Result<()> {
+    let mut bus = MacCan::open("can0").await?;
+    println!("Bitrate: {:?}", bus.get_bitrate().await?);
+    println!("{:?}", bus.read_frame().await?);
+    Ok(())
+}
+```
+
+Use `MacCan::open_read_only("can0").await?` or
+`MacCan::open_write_only("can0").await?` when only one direction is needed.
+The server handles one active client per direction. The client uses the
+local Unix sockets for frames and configuration. The Windows v1 service
+API below is separate.
+
 ## Windows interface service client
 
 The `protocol` module defines the portable Windows CAN service v1 wire format.
