@@ -5,6 +5,8 @@ async fn main() -> std::io::Result<()> {
     let interface = std::env::args().nth(1).expect("Usage: program <interface>");
 
     // Open the desired CanInterface depending on OS
+    #[cfg(target_os = "macos")]
+    let mut can_interface = crosscan::mac_can::MacCan::open_read_only(&interface).await?;
     #[cfg(target_os = "linux")]
     let mut can_interface = crosscan::lin_can::LinuxCan::open(&interface).await?;
     #[cfg(target_os = "windows")]
