@@ -1,5 +1,5 @@
 #![cfg(target_os = "macos")]
-use crosscan::{CanInterface, can::CanFrame, mac_can::MacCan};
+use crosscan::{CanInterface, CyderCanMac, can::CanFrame};
 use std::{fs, io, os::unix::fs::DirBuilderExt, path::PathBuf, time::Duration};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -51,7 +51,7 @@ async fn duplex_uses_server_framing_and_refreshes_bitrate() -> io::Result<()> {
         Ok::<_, io::Error>(())
     };
     let client = async {
-        let mut bus = MacCan::open(&channel.to_uppercase()).await?;
+        let mut bus = CyderCanMac::open(&channel.to_uppercase()).await?;
         assert_eq!(bus.get_bitrate().await?, Some(250000));
         let frame = CanFrame::new(0x23, &[10, 255]).unwrap();
         bus.write_frame(frame.clone()).await?;
@@ -73,7 +73,7 @@ async fn duplex_uses_server_framing_and_refreshes_bitrate() -> io::Result<()> {
 async fn rejects_invalid_names_and_incompatible_servers() -> io::Result<()> {
     for name in ["", "../can0", &"a".repeat(41)] {
         assert!(
-            matches!(MacCan::open(name).await, Err(e) if e.kind()==io::ErrorKind::InvalidInput)
+            matches!(CyderCanMac::open(name).await, Err(e) if e.kind()==io::ErrorKind::InvalidInput)
         );
     }
     let channel = format!("mac-version-{}", std::process::id());
@@ -85,7 +85,7 @@ async fn rejects_invalid_names_and_incompatible_servers() -> io::Result<()> {
             .await
     };
     let (result, sent) = tokio::time::timeout(Duration::from_secs(3), async {
-        tokio::join!(MacCan::open(&channel), server)
+        tokio::join!(CyderCanMac::open(&channel), server)
     })
     .await?;
     sent?;

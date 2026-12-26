@@ -1,4 +1,4 @@
-//! Async, duplex v1 client. Legacy `WindowsCan` remains available separately.
+//! Async, duplex v1 client. The `CyderCanWindows` pipe client is available separately.
 use crate::protocol::*;
 use std::{
     collections::HashMap,

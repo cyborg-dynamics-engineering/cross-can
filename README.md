@@ -1,34 +1,48 @@
 # Cross CAN
 
-Provides a cross-platform CAN socket for interacting with open CAN connections in rust.
+Use the async `CanInterface` trait to read and write CAN frames in Rust.
+Import the client for your target directly from `crosscan`.
 
+| Target | Client | Transport | Deprecated alias |
+| --- | --- | --- | --- |
+| macOS | `crosscan::CyderCanMac` | Unix domain sockets | `crosscan::mac_can::MacCan` |
+| Windows | `crosscan::CyderCanWindows` | Named pipes | `crosscan::win_can::WindowsCan` |
+| Linux | `crosscan::CyderCanLinux` | SocketCAN | `crosscan::lin_can::LinuxCan` |
 
-## macOS
+The old paths still work with a deprecation warning. Replace the import and
+type name. Existing method signatures and channel names are unchanged.
 
-Start a local cyder-can-utils 0.2.x server, for example
-`canserver gsusb --name can0 --bitrate 500000` for a single adapter on a
-500 kbit/s bus. Run `cargo run --example read_frame -- can0` as the same user.
+## Open a channel
+
+On macOS and Windows, start a local
+[Cyder CAN Utils](https://github.com/cyborg-dynamics-engineering/cyder-can-utils)
+0.2.x server. For a single gs_usb adapter on a 500 kbit/s bus, run
+`canserver gsusb --name can0 --bitrate 500000`. On Linux, bring up the
+SocketCAN interface directly. Run `cargo run --example read_frame -- can0`
+to listen for frames.
 
 ```rust,no_run
-use crosscan::{CanInterface, mac_can::MacCan};
+use crosscan::CanInterface;
+#[cfg(target_os = "macos")]
+use crosscan::CyderCanMac as Bus;
+#[cfg(windows)]
+use crosscan::CyderCanWindows as Bus;
+#[cfg(target_os = "linux")]
+use crosscan::CyderCanLinux as Bus;
 
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
-    let mut bus = MacCan::open("can0").await?;
+    let mut bus = Bus::open("can0").await?;
     println!("Bitrate: {:?}", bus.get_bitrate().await?);
     println!("{:?}", bus.read_frame().await?);
     Ok(())
 }
 ```
 
-Use `MacCan::open_read_only("can0").await?` or
-`MacCan::open_write_only("can0").await?` when only one direction is needed.
-The client uses local Unix sockets for frames and configuration.
-
 ## Sharing a canserver channel on Windows and macOS
 
-With a multi-client build of cyder-can-utils, open a separate `WindowsCan`
-or `MacCan` for each consumer. Each reader sees the same live bus frames
+With a multi-client build of cyder-can-utils, open a separate connection
+for each consumer. Each reader sees the same live bus frames
 in order. Writers share one transmit queue and preserve order within each
 connection. A successful write does not guarantee a bus acknowledgement
 or a local echo.
@@ -60,8 +74,8 @@ The Windows v1 service API below is separate.
 The `protocol` module defines the portable Windows CAN service v1 wire format.
 On Windows, `service::ServiceClient` connects to a running `cyder-can-utils`
 interface broker with independent receive queues, filters, transmit echo,
-status, and configuration controls. The existing async `CanInterface` and
-legacy `WindowsCan` APIs are retained.
+status, and configuration controls. Use `CyderCanWindows` for the standard
+`canserver` channels described above.
 
 ```rust,no_run
 use crosscan::{protocol::{Command, Subscription}, service::ServiceClient};
