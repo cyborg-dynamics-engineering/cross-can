@@ -23,9 +23,37 @@ async fn main() -> std::io::Result<()> {
 
 Use `MacCan::open_read_only("can0").await?` or
 `MacCan::open_write_only("can0").await?` when only one direction is needed.
-The server handles one active client per direction. The client uses the
-local Unix sockets for frames and configuration. The Windows v1 service
-API below is separate.
+The client uses local Unix sockets for frames and configuration.
+
+## Sharing a canserver channel on Windows and macOS
+
+With a multi-client build of cyder-can-utils, open a separate `WindowsCan`
+or `MacCan` for each consumer. Each reader sees the same live bus frames
+in order. Writers share one transmit queue and preserve order within each
+connection. A successful write does not guarantee a bus acknowledgement
+or a local echo.
+
+A reader that fills its 4,096-frame queue is disconnected. Treat EOF or a
+read error as a gap and reopen the channel to resume live reception.
+
+On both platforms, use `connect_reader(channel).await` or
+`connect_writer(channel).await` for a single direction, or `open(channel).await`
+for both. These calls check the server configuration and wait up to three
+seconds for connection admission. A server advertising `admission: true`
+returns `WouldBlock` when all 128 slots in a direction are occupied. Clients
+use the legacy endpoints with older 0.2.x servers. Windows synchronous one-way
+opens retain immediate legacy behaviour and can return `ERROR_PIPE_BUSY`.
+
+`read_frame()` can be cancelled by a timeout or `tokio::select!` and resumed
+on the same connection. An interrupted write closes the writer because it may
+have sent a partial record. Reconnect before sending another frame. Avoid
+automatically retrying the previous write because its delivery is uncertain.
+
+Use 1–40 ASCII letters, digits, hyphens or underscores. Names ignore ASCII
+case. `can-a` and `can_a` are distinct. Upgrade both sides for names ending
+in `_config` or Windows names containing hyphens.
+
+The Windows v1 service API below is separate.
 
 ## Windows interface service client
 
