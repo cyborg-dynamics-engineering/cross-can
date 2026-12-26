@@ -281,8 +281,8 @@ require a future end-to-end implementation.
 
 `crosscan::protocol` provides portable v1 wire types and framing. On Windows,
 `crosscan::service::{ServiceClient, ServiceControl}` provides the async duplex
-client. These modules coexist with the existing `CanInterface` and legacy
-`WindowsCan` APIs. The companion `cyder-can-utils` broker implements the server
+client. These modules coexist with the existing `CanInterface` and
+`CyderCanWindows` APIs. The companion `cyder-can-utils` broker implements the server
 and the `canctl`, `candump`, and `cansend` commands described in this guide.
 
 ```rust,no_run
@@ -320,7 +320,8 @@ pipe IO, little-endian integers, and JSON.
 
 ## Legacy endpoints
 
-Existing `crosscan::win_can::WindowsCan` clients remain supported:
+Use `crosscan::CyderCanWindows` for these endpoints. The deprecated alias
+`crosscan::win_can::WindowsCan` remains available.
 
 - `\\.\pipe\can_NAME_in`: bincode frame followed by one newline byte.
 - `\\.\pipe\can_NAME_out`: one-byte bincode length followed by a frame.
@@ -332,8 +333,9 @@ There are multiple instances of each endpoint. Legacy consumers get independent
 Input/output connections have separate client IDs, so legacy duplex clients
 cannot suppress their own TX echoes or set per-client filters. The v1 endpoint
 supplies those options, acknowledgements, counters, and lifecycle controls.
-As with Windows named pipes generally, old synchronous `WindowsCan::open*`
-callers should retry `ERROR_PIPE_BUSY` (231) during simultaneous connections.
+As with Windows named pipes generally, callers of the synchronous
+`CyderCanWindows::open_read_only` and `CyderCanWindows::open_write_only`
+methods should retry `ERROR_PIPE_BUSY` (231) during simultaneous connections.
 No legacy endpoint provides replay or global receive backpressure.
 
 ## Verification

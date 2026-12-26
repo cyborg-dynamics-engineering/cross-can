@@ -1,7 +1,10 @@
 //! Local Unix socket client for cyder-can-utils 0.2.x.
-pub use crate::local::{CanServerConfig, LocalCan as MacCan};
+pub use crate::local::{CanServerConfig, LocalCan as CyderCanMac};
 
-impl MacCan {
+#[deprecated(note = "use crosscan::CyderCanMac instead")]
+pub type MacCan = CyderCanMac;
+
+impl CyderCanMac {
     pub async fn open_read_only(channel: &str) -> std::io::Result<Self> {
         Self::connect_reader(channel).await
     }
