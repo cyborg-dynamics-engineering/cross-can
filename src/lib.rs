@@ -33,3 +33,25 @@ pub mod lin_can;
 
 #[cfg(target_os = "windows")]
 pub mod win_can;
+
+#[cfg(any(target_os = "macos", windows))]
+mod local;
+
+#[cfg(any(target_os = "macos", windows))]
+impl CanInterface for local::LocalCan {
+    async fn open(channel: &str) -> std::io::Result<Self> {
+        Self::open_channel(channel, true, true).await
+    }
+
+    async fn read_frame(&mut self) -> std::io::Result<CanFrame> {
+        self.read().await
+    }
+
+    async fn write_frame(&mut self, frame: CanFrame) -> std::io::Result<()> {
+        self.write(frame).await
+    }
+
+    async fn get_bitrate(&mut self) -> std::io::Result<Option<u32>> {
+        Ok(self.get_config().await?.bitrate)
+    }
+}
